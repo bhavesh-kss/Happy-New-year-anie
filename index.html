@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, Anie</title>
+<meta name="claude:search" content="A two-page Happy New Year 2027 greeting card for Anie from Bhavesh with a cat theme and animated fireworks. Tap the kitten to open a personal note.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#2b2350;--ink:#fff4e6;--pink:#ff9ebb;--gold:#ffd166}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;text-align:center;overflow-x:hidden}
+body{background:linear-gradient(#070b24,#172554 60%,#2b2350) fixed}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;left:-30%;width:160%;height:45%;border-radius:50%;filter:blur(45px);opacity:.45;background:linear-gradient(90deg,transparent,#3dffa8,#38d6ff,#b16cff,transparent);animation:wave 9s ease-in-out infinite alternate}
+.sky i:nth-child(1){top:-8%}
+.sky i:nth-child(2){top:14%;height:25%;animation-duration:13s;animation-direction:alternate-reverse}
+.sky b{position:absolute;top:5%;right:8%;width:60px;height:60px;border-radius:50%;box-shadow:-16px 10px 0 #fff1b8;transform:scale(.8)}
+.sky u{position:absolute;bottom:-14vh;left:-20%;width:90%;height:28vh;border-radius:50%;background:#0b0f2a}
+.sky u:last-child{left:40%;bottom:-17vh;background:#10143a}
+@keyframes wave{from{transform:translateX(-12%) rotate(-8deg) scaleY(.7)}to{transform:translateX(12%) rotate(7deg) scaleY(1.3)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;animation:in .8s both}
+section[hidden]{display:none}
+h1{font-size:clamp(2.4rem,11vw,4.2rem);line-height:1.05;margin:0;color:var(--gold);animation:glow 2s ease-in-out infinite alternate}
+button{font:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+#cat{background:var(--pink);width:11rem;height:11rem;border-radius:50%;font-size:6.5rem;line-height:1;margin:1.5rem 0 .5rem;animation:bob 1.6s ease-in-out infinite}
+.note{background:var(--ink);color:#2b2350;border-radius:24px;padding:24px;max-width:26rem;font-size:1.3rem;animation:pop .9s .2s both cubic-bezier(.3,1.5,.5,1)}
+.row{font-size:3rem;margin:12px}
+.row span{display:inline-block;animation:bob 1.2s ease-in-out infinite}
+.row span:nth-child(2){animation-delay:.2s}.row span:nth-child(3){animation-delay:.4s}
+#back{background:var(--pink);color:#2b2350;border-radius:99px;padding:8px 22px}
+@keyframes in{from{opacity:0;transform:translateY(30px)}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-8deg)}}
+@keyframes bob{50%{transform:translateY(-14px) rotate(5deg)}}
+@keyframes glow{to{text-shadow:0 0 24px #ff9ebb}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><b></b><u></u><u></u></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<section id="home">
+<h1>Happy New Year, Anie!</h1>
+<button id="cat" aria-label="Tap the kitten to open your note">🐱</button>
+<div>Tap the kitten for your note</div>
+</section>
+<section id="letter" hidden>
+<div class="note">
+<h2>Happy New Year, Anie! 🎉</h2>
+<p>May this year bring happiness and good vibes for you. You have made this year special for me. Thanks for it. 💖</p>
+<p>From Bhavesh</p>
+</div>
+<div class="row" aria-hidden="true"><span>😺</span><span>😻</span><span>😸</span></div>
+<button id="back">Back to the kitten</button>
+</section>
+<script>
+const c=document.getElementById("sky"),x=c.getContext("2d");
+let bits=[];
+function size(){c.width=innerWidth;c.height=innerHeight}
+size();onresize=size;
+function boom(px=Math.random()*c.width,py=Math.random()*c.height*.6){
+  const h=Math.random()*360;
+  for(let i=0;i<50;i++){
+    const a=i/50*6.283,v=1+Math.random()*3.5;
+    bits.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1,h});
+  }
+}
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  for(let i=0;i<110;i++){
+    x.fillStyle=`rgba(255,255,255,${.5+.4*Math.sin(Date.now()/600+i)})`;
+    x.fillRect(i*137.5%c.width,i*i*53%(c.height*.8),i%7?1.5:2.5,i%7?1.5:2.5);
+  }
+  bits=bits.filter(p=>(p.l-=.014)>0);
+  for(const p of bits){
+    p.x+=p.dx;p.y+=p.dy;p.dy+=.035;p.dx*=.985;
+    x.fillStyle=`hsla(${p.h},100%,70%,${p.l})`;
+    x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+boom();setInterval(()=>{if(!document.hidden)boom()},900);
+function show(){
+  const note=location.hash==="#note";
+  document.getElementById("home").hidden=note;
+  document.getElementById("letter").hidden=!note;
+  if(note)for(let i=0;i<5;i++)setTimeout(boom,i*200);
+}
+document.getElementById("cat").onclick=()=>location.hash="note";
+document.getElementById("back").onclick=()=>location.hash="home";
+onhashchange=show;show();
+</script>
+</body>
+</html>
